@@ -90,7 +90,7 @@ table to the run summary. The workflow's token is read-only. Actions are **pinne
 commit SHA** with the version in a comment, which Dependabot (`.github/dependabot.yml`)
 moves together; hassfest and the HACS action stay on their branches, being wrappers
 around floating images (`ghcr.io/home-assistant/hassfest`, `ghcr.io/hacs/action:main`)
-that a SHA would not pin. Dependabot also bumps `requirements-lint.txt`. Its pip
+that a SHA would not pin. Dependabot also bumps `requirements-lint.txt`, monthly rather than weekly, ruff shipping a patch most weeks. Its pip
 `directory: /` reads `tests_ha/` too, so `requirements-min.txt`'s three pins —
 `pytest-homeassistant-custom-component` (the release installing the minimum Home
 Assistant), `josepy` and `pycares` — are **ignored by name** in `dependabot.yml`; their

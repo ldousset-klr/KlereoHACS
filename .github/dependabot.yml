@@ -16,10 +16,11 @@ updates:
   # Home Assistant works with — their first bumps (PRs #16 to #18) would have
   # stopped testing the minimum, or brought back the failures the pins fixed.
   # tests_ha/requirements.txt pins none of them, so nothing is lost there.
+  # Monthly: ruff is all this proposes, and it ships a patch most weeks.
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     ignore:
       - dependency-name: pytest-homeassistant-custom-component
       - dependency-name: josepy
