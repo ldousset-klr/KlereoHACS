@@ -25,6 +25,11 @@ from .entity import (IO_TYPE_OUT, KlereoCommandMixin, klereo_access,
 import logging
 LOGGER = logging.getLogger(__name__)
 
+# One write at a time to the Klereo server: a scene driving several outs queues
+# its commands instead of sending them all at once. Reads come from the
+# coordinator and are not held back by this.
+PARALLEL_UPDATES = 1
+
 async def async_setup_entry(hass, config_entry, async_add_entities):
     
     server = config_entry.data.get(CONF_SERVER)
