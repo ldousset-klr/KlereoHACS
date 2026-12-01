@@ -18,6 +18,12 @@ def test_naming(check):
                 KlereoFiltrationSpeed, KlereoWaterSetpoint):
         check(cls.__name__, getattr(cls, '_attr_has_entity_name', False), True)
 
+    print("== PARALLEL_UPDATES : lectures libres, une écriture à la fois ==")
+    import importlib
+    for name, want in (('sensor', 0), ('switch', 1), ('select', 1), ('number', 1)):
+        mod = importlib.import_module(f'klereo.{name}')
+        check(name, getattr(mod, 'PARALLEL_UPDATES', None), want)
+
     print("== noms traduits : une clé, et pas de name qui la masquerait ==")
     wanted = {('sensor', info.key): set() for info in INFO_SENSORS}
     for platform, cls, placeholders in (('number', KlereoWaterSetpoint, set()),

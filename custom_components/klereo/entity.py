@@ -220,6 +220,10 @@ def klereo_out_mode_name(pool_data, index, mode):
         if mode in names:
             return names[mode]
         return OUT_MODES.get(mode)
+    states = klereo_out_mode_states(pool_data, index)
+    if states is not None and mode not in states:
+        # Reserved on this out: OUT_MODES would name it after another out's.
+        return None
     override = OUT_MODE_NAME_OVERRIDES.get(index)
     if override and mode in override:
         return override[mode]

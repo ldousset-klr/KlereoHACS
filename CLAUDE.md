@@ -162,7 +162,10 @@ credential disclosure, not just a connection failure.
   `runtime_data`** — the platforms take the payload and the API from it, the listener
   and the diagnostics read it with `getattr(entry, "runtime_data", None)`, and Home
   Assistant drops it on unload; nothing lives in `hass.data`.
-  `PLATFORMS = ["sensor", "switch", "number", "select"]`.
+  `PLATFORMS = ["sensor", "switch", "number", "select"]`. Each declares
+  `PARALLEL_UPDATES`: 0 for `sensor`, which only reads the payload, and 1 for the three
+  that write, so a scene driving several outs sends its `SetOut`s to the Klereo server
+  one after the other rather than all at once.
   `async_migrate_entry` takes a **version 1** entry, which stored the password, to
   **version 2**, which stores `password_hash` — the same hash `GetJWT` was always sent, so
   nobody retypes anything. Home Assistant refuses an entry newer than the flow's
@@ -645,7 +648,11 @@ That is why **nothing reads the mode tables directly**. `entity.klereo_out_mode_
 is the single answer to both "may this be written" and "which modes may it offer" — it
 returns `None` for a read-only out and, otherwise, `{mode: ModeRule}` whose keys are the
 modes in the firmware's order. `entity.klereo_out_mode_name()` is the matching
-answer for wording. Both take `pool_data`, and there is no `WRITABLE_OUT_INDEXES`
+answer for wording, and it names **only a mode the out permits**: a reserved one reads
+`None` everywhere — the switch's `ModeName` attribute included, and error messages fall
+back to the raw number — since `OUT_MODES` would name it after another out's mode, a
+hybrid chlorine in mode 0 reading "Manuel" until 1.7.4. An out with no rules at all keeps
+the generic name. Both take `pool_data`, and there is no `WRITABLE_OUT_INDEXES`
 constant any more: writability is a property of a pool *and* an out, not of an out alone.
 
 The **dosing pumps** — the pH corrector (2) and the flocculant (8) — break the pattern
@@ -708,10 +715,6 @@ list are reserved and must be left alone where an out already carries one.
 - A heating or disinfectant whose `params` key names no kind gets no `select` and no
   write; its mode is visible as the switch's `Mode`/`ModeName` attributes only. No output
   is unconditionally read-only any more.
-- `ModeName` reports a reserved mode's generic name where the out's rules are static — a
-  hybrid chlorine somehow sitting in mode 0 reads "Manuel", though only Volume fixe is
-  permitted there. The payload-driven outs return `None` instead, the table to read being
-  unknown. The `select` refuses the value either way, so this only affects the attribute.
 - A filtration never seen running since Home Assistant started, and with no restored
   state, still turns on at speed 1. There is nowhere else to learn a speed from: a stopped
   pump reports `status: 0` and the payload keeps no history.

@@ -24,8 +24,8 @@ def test_hybrid(check):
     check("keep", klereo_out_mode_states(P, 15)[2].keep, 2)
     check("nom", klereo_out_mode_name(P, 15, 2), 'Volume fixe')
     for m in (0, 1, 3, 4, 5, 6, 8):
-        check(f"mode {m} réservé", klereo_out_mode_name(P, 15, m),
-              None if m not in (0,1,3,4,6,8) else klereo_out_mode_name(P, 15, m))
+        # Named after other outs' modes until 1.7.4; reserved here, so unnamed.
+        check(f"mode {m} réservé", klereo_out_mode_name(P, 15, m), None)
     check("mode 0 non offert", 0 in klereo_out_mode_states(P, 15), False)
     print("== select : une seule option ==")
     c = Coordinator(pool([out(15, 2)])); api = Api()

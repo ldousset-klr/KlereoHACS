@@ -19,6 +19,9 @@ from .entity import (IO_TYPE_PROBE, klereo_add_entities, klereo_device_info,
 import logging
 LOGGER = logging.getLogger(__name__)
 
+# Every value comes from the coordinator's payload: nothing to serialise.
+PARALLEL_UPDATES = 0
+
 # Pieces of the pool's identity and setup that DeviceInfo has no field for.
 # They are published as diagnostic sensors, which is how Home Assistant
 # surfaces extra device metadata on the device page.

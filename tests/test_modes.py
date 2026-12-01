@@ -67,6 +67,24 @@ def test_modes(check):
     try: run(sw.async_turn_off()); got = 'PAS DE REFUS'
     except ServiceValidationError as e: got = (e.key, e.placeholders['mode'])
     check("out 0 en mode 99", got, ('out_mode_no_switching', '99'))
+
+    print("== un mode réservé sur cette sortie n'a pas de nom ==")
+    from klereo.entity import klereo_out_mode_name
+    P = pool([])
+    check("éclairage mode 3 (Régulé ailleurs)", klereo_out_mode_name(P, 0, 3), None)
+    check("éclairage mode 2", klereo_out_mode_name(P, 0, 2), 'Minuterie')
+    check("filtration mode 2 (Minuterie ailleurs)", klereo_out_mode_name(P, 1, 2), None)
+    check("filtration mode 3", klereo_out_mode_name(P, 1, 3), 'Régulé')
+    check("pH mode 1 (Plages horaires ailleurs)", klereo_out_mode_name(P, 2, 1), None)
+    check("sortie sans règles : nom générique", klereo_out_mode_name(P, 31, 0), 'Manuel')
+    c6 = Coordinator(pool([out(0, 3)]))
+    sw = KlereoOut(Api(), c6, c6.data['outs'][0], 115, {}, None)
+    attrs = sw.extra_state_attributes
+    check("attribut Mode", attrs['Mode'], 3)
+    check("attribut ModeName", attrs['ModeName'], None)
+    try: run(sw.async_turn_off()); got = 'PAS DE REFUS'
+    except ServiceValidationError as e: got = (e.key, e.placeholders['mode'])
+    check("refus : le numéro brut", got, ('out_mode_no_switching', '3'))
     print()
 
     check.assert_ok()
