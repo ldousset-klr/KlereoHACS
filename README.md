@@ -78,11 +78,99 @@ Data refreshes every 5 minutes by default; see *Configuration* to change it.
 
 ## Installation
 
-**Via HACS** — add this repository as a custom repository (category: *Integration*),
-install it, then restart Home Assistant.
+You need:
 
-**Manually** — copy `custom_components/klereo/` into your Home Assistant
-`config/custom_components/` directory, then restart Home Assistant.
+- **Home Assistant 2024.11 or later**, in any installation type (OS, Container,
+  Supervised, Core).
+- **A Klereo Connect account** that can see the pool — the email and password you use on
+  [connect.klereo.fr](https://connect.klereo.fr) or in the Klereo app.
+- The pool's controller **online**: the integration reads it through the Klereo cloud, not
+  over your local network.
+
+### With HACS (recommended)
+
+HACS installs the integration and tells you when a new release is out. It must itself
+already be installed — see [hacs.xyz](https://hacs.xyz/docs/use/).
+
+1. Open **HACS** from the Home Assistant sidebar.
+2. Open the **⋮** menu, top right, and choose **Custom repositories**.
+3. Under **Repository**, enter `https://github.com/ldousset-klr/KlereoHACS`; under
+   **Type**, choose **Integration**. Click **Add**, then close the dialog.
+4. Search HACS for **Klereo** and open it.
+5. Click **Download**, bottom right, keep the latest version offered, and confirm.
+6. **Restart Home Assistant**: *Settings > System*, the power icon top right, then
+   **Restart Home Assistant**. HACS also shows a repair asking for the restart.
+
+Then go on to [Configuration](#configuration).
+
+### Manually
+
+1. Open the [latest release](https://github.com/ldousset-klr/KlereoHACS/releases/latest)
+   and download **Source code (zip)**.
+2. Unzip it. Inside, take the `custom_components/klereo/` folder — only that one.
+3. Copy it into the `custom_components/` folder of your Home Assistant configuration
+   directory, the one holding `configuration.yaml`, creating `custom_components/` if it
+   does not exist. On Home Assistant OS, reach it with the *Samba share* or *Studio Code
+   Server* add-on, where it is `/config`.
+
+   The result must read exactly:
+
+   ```text
+   config/
+   ├── configuration.yaml
+   └── custom_components/
+       └── klereo/
+           ├── __init__.py
+           ├── manifest.json
+           └── …
+   ```
+
+   A folder one level too deep — `custom_components/KlereoHACS-1.7.3/…` or
+   `custom_components/klereo/klereo/…` — is not found, and the integration does not
+   appear in the list.
+4. **Restart Home Assistant**, as in step 6 above.
+
+Then go on to [Configuration](#configuration).
+
+### Checking it is installed
+
+In *Settings > Devices & Services*, click **Add Integration** and search for **Klereo**.
+If it is not listed:
+
+- make sure Home Assistant was **restarted**, not just reloaded;
+- for a manual install, check the folder layout above;
+- refresh the browser page, which may still hold the old integration list;
+- look in *Settings > System > Logs* for a line naming `klereo`.
+
+### Updating
+
+- **HACS** shows an update for Klereo under *Settings > Updates* when a release is out.
+  Install it, then restart Home Assistant.
+- **Manually**, replace the `custom_components/klereo/` folder with the new release's,
+  then restart.
+
+Your pools, entities and their history are kept either way.
+
+### Removing
+
+1. In *Settings > Devices & Services > Klereo*, **delete** each pool entry.
+2. Remove the code: in HACS, open Klereo, **⋮ > Remove**; or delete the
+   `custom_components/klereo/` folder by hand.
+3. Restart Home Assistant.
+
+### Debug logs
+
+To report a problem, raise the integration's log level in `configuration.yaml`, restart,
+reproduce the problem, and attach the log from *Settings > System > Logs* together with
+the *Download diagnostics* file described below:
+
+```yaml
+logger:
+  logs:
+    custom_components.klereo: debug
+```
+
+Your email address and password never appear in these logs.
 
 ## Configuration
 
